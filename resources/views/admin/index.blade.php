@@ -43,7 +43,7 @@
     <h2 style="margin-top:32px;font-size:1.3rem">Students</h2>
     <div class="card table-wrap">
         <table class="data">
-            <thead><tr><th>Name</th><th>Email</th><th>Eco Points</th><th>Levels</th><th>Pre</th><th>Post</th><th>Gain</th><th>Survey</th></tr></thead>
+            <thead><tr><th>Name</th><th>Email</th><th>Eco Points</th><th>Levels</th><th>Pre</th><th>Post</th><th>Gain</th><th>Survey</th><th><span class="sr-only">Actions</span></th></tr></thead>
             <tbody>
                 @forelse ($students as $s)
                     @php $pre = $s->testScore('pre'); $post = $s->testScore('post'); @endphp
@@ -56,9 +56,17 @@
                         <td>{{ $post?->score ?? '–' }}</td>
                         <td>{{ $pre && $post ? ($post->score - $pre->score >= 0 ? '+' : '').($post->score - $pre->score) : '–' }}</td>
                         <td>{{ $s->survey ? 'Yes' : 'No' }}</td>
+                        <td>
+                            <form method="POST" action="{{ route('admin.users.destroy', $s) }}" class="inline-form"
+                                  onsubmit="return confirm('Delete {{ addslashes($s->name) }}\'s account? Their progress, test scores and survey answers will be removed permanently.');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-sm" style="background:var(--danger-tint);color:var(--danger)" aria-label="Delete {{ $s->name }}">Delete</button>
+                            </form>
+                        </td>
                     </tr>
                 @empty
-                    <tr><td colspan="8" class="muted">No students yet.</td></tr>
+                    <tr><td colspan="9" class="muted">No students yet.</td></tr>
                 @endforelse
             </tbody>
         </table>

@@ -3,6 +3,12 @@
 
 @php
     $quizResult = session('quiz');
+
+    // Accept any YouTube link (youtu.be/ID, watch?v=ID, shorts/ID or embed/ID) and turn it into an embed link.
+    $videoUrl = $level['video'];
+    if ($videoUrl && preg_match('~(?:youtu\.be/|youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|embed/))([A-Za-z0-9_-]{11})~', $videoUrl, $m)) {
+        $videoUrl = 'https://www.youtube.com/embed/'.$m[1].'?rel=0';
+    }
     $steps = [
         ['id' => 'watch', 'label' => 'Watch the intro', 'gagne' => '1. Gain attention'],
         ['id' => 'objectives', 'label' => 'What you will learn', 'gagne' => '2. Inform objectives'],
@@ -36,11 +42,17 @@
     <div class="level-main">
         {{-- 1. Gain attention --}}
         <section id="watch" class="block">
-            <div class="block-head"><span class="gagne-tag">Gagné 1 · Gain attention</span></div>
-            <h1 style="font-size:2.2rem">{{ $level['tagline'] }}</h1>
-            <div class="video-box">
-                @if ($level['video'])
-                    <iframe src="{{ $level['video'] }}" title="{{ $level['video_caption'] }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            <div class="level-banner">
+                @include('partials.motion-bg', ['leavesOnly' => true])
+                <div style="position:relative;z-index:2">
+                    <div class="block-head"><span class="gagne-tag">Gagné 1 · Gain attention</span><span class="gagne-tag">Level {{ $n }} of {{ $total }}</span></div>
+                    <h1 style="font-size:2.1rem">{{ $level['tagline'] }}</h1>
+                    <p class="mb-0" style="color:#D1FAE5">{{ $level['title'] }} · Activity: {{ $level['activity_name'] }}</p>
+                </div>
+            </div>
+            <div class="video-box" style="margin-top:16px">
+                @if ($videoUrl)
+                    <iframe src="{{ $videoUrl }}" referrerpolicy="strict-origin-when-cross-origin" title="{{ $level['video_caption'] }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
                 @else
                     <span class="play" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="#1F1300"/></svg></span>
                     <strong>{{ $level['video_caption'] }}</strong>
@@ -106,6 +118,7 @@
                         You need {{ config('ecoquest.quiz_pass_mark') }} correct to pass. Read the feedback below and try again.
                     @endif
                     @if ($quizResult['justCompleted'])
+                        <span data-celebrate hidden></span>
                         <br><strong>Level {{ $n }} complete!</strong> You earned the "{{ $level['badge'] }}" badge and your planet just got greener.
                     @elseif ($quizResult['passed'] && ! $progress->activity_done)
                         <br>Finish the activity above to complete this level.
@@ -167,5 +180,5 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/activities.js') }}?v=1"></script>
+<script src="{{ asset('js/activities.js') }}?v=2"></script>
 @endpush

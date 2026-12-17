@@ -24,6 +24,11 @@
     </figure>
     <p>Gases such as carbon dioxide (CO₂) and methane act like a blanket around the Earth. Some of this is natural and keeps the planet warm enough to live on. But human activities have added much more of these gases, so the blanket is getting thicker and the Earth is heating up.</p>
 
+    <div class="figure-row">
+        @include('partials.figure', ['src' => 'images/levels/1-flood.jpg', 'caption' => 'Heavy rain can flood streets in hours. (AI-generated illustration)', 'alt' => 'A flooded street with cars half underwater during heavy rain'])
+        @include('partials.figure', ['src' => 'images/levels/1-city.jpg', 'caption' => 'Traffic and storms over a city. (AI-generated illustration)', 'alt' => 'Aerial view of a busy highway under dark storm clouds'])
+    </div>
+
     <h3>What causes it?</h3>
     <ul>
         <li><strong>Burning fossil fuels:</strong> coal, oil and gas for electricity, cars and factories release CO₂.</li>
@@ -31,6 +36,13 @@
         <li><strong>Waste in landfills:</strong> rotting food and organic waste release methane.</li>
         <li><strong>Agriculture:</strong> some farming activities release methane and other greenhouse gases.</li>
     </ul>
+
+    @include('partials.flipcards', ['title' => 'Key words to know', 'cards' => [
+        ['Greenhouse gas', 'A gas in the atmosphere, such as carbon dioxide or methane, that traps heat and warms the Earth.'],
+        ['Carbon dioxide (CO₂)', 'The main greenhouse gas released when we burn coal, oil and gas.'],
+        ['Methane', 'A strong greenhouse gas released by rotting waste in landfills and some farming.'],
+        ['Net zero', 'Removing as much greenhouse gas from the air as we release. Malaysia aims for this by 2050.'],
+    ]])
 
     <h3>Myth or fact?</h3>
     <p class="muted">Test what you think before reading on. Tap an answer to get instant feedback.</p>

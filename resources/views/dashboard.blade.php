@@ -20,7 +20,7 @@
                 </p>
                 <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="{{ $total }}" aria-valuenow="{{ $done }}" aria-label="Levels completed"><span style="width: {{ $total ? round($done / $total * 100) : 0 }}%"></span></div>
                 <div class="grid" style="margin-top:20px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
-                    <div class="card stat"><span class="muted small">Eco Points</span><span class="num">{{ $user->eco_points }}</span></div>
+                    <div class="card stat"><span class="muted small">Eco Points</span><span class="num" data-count="{{ $user->eco_points }}">{{ $user->eco_points }}</span></div>
                     <div class="card stat"><span class="muted small">Pre-test</span><span class="num">{{ $pre ? $pre->score.'/'.$pre->total : '–' }}</span></div>
                     <div class="card stat"><span class="muted small">Post-test</span><span class="num">{{ $post ? $post->score.'/'.$post->total : '–' }}</span></div>
                 </div>

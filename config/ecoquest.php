@@ -34,7 +34,7 @@ return [
         1 => [
             'title' => 'Climate Change 101',
             'tagline' => 'What is climate change, and why does it matter to Malaysia?',
-            'video' => null,
+            'video' => 'https://www.youtube.com/embed/8_uMsfYB-SU',
             'video_caption' => 'Intro video: the December 2021 floods and what is changing in our climate',
             'hook' => 'Do you remember the floods of December 2021? Was that just bad luck, or part of a bigger pattern?',
             'recall' => 'Before we start: what do you think a "greenhouse gas" is? Keep your answer in mind, you will check it in a few minutes.',

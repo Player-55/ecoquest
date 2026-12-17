@@ -10,6 +10,15 @@
         <div class="card"><h3>Shopping</h3><p class="mb-0 muted">Every new item has to be made, packaged and delivered. Buying less and reusing more lowers your footprint.</p></div>
     </div>
 
+    @include('partials.figure', ['src' => 'images/levels/2-main.jpg', 'caption' => 'Everyday choices add up. (AI-generated illustration)'])
+
+    @include('partials.flipcards', ['title' => 'Swap it! Tap each habit to see a greener choice', 'hint' => 'Tap to see the swap', 'cards' => [
+        ['Driving alone to class', 'Walk, cycle, take the bus, LRT or MRT, or carpool with friends.'],
+        ['Air-con at 16°C all night', 'Set it to around 25°C, use a timer, and switch it off when you leave.'],
+        ['Buying bottled water every day', 'Bring a reusable bottle and refill it.'],
+        ['Ordering more food than you can eat', 'Order less, share dishes, and take leftovers home.'],
+    ]])
+
     <h3>Small changes that make a difference</h3>
     <ul>
         <li>Walk, cycle, take the bus, LRT or MRT, or carpool with friends.</li>
@@ -17,6 +26,11 @@
         <li>Order only what you can finish, and take leftovers home.</li>
         <li>Think twice before buying something new: can you borrow, repair or buy pre-loved?</li>
     </ul>
+    @include('partials.mythfact', ['items' => [
+        ['Leaving chargers plugged in uses no electricity at all.', 'myth', 'Many chargers and devices still draw a small amount of standby power. Unplug them when you are not using them.'],
+        ['Setting the air-conditioner a few degrees higher saves electricity.', 'fact', 'The cooler you set it, the harder it works. Around 25°C is comfortable and uses less energy.'],
+        ['Food waste has nothing to do with climate change.', 'myth', 'Growing, transporting and cooking food uses energy, and rotting food in landfills releases methane.'],
+    ]])
 @elseif ($part === 'corner')
     <h3 style="margin-top:10px">Check the air you breathe: Jabatan Alam Sekitar (JAS)</h3>
     <p>Burning fuel and open burning also pollute the air we breathe. In Malaysia, the <strong>Department of Environment (Jabatan Alam Sekitar, JAS / DOE)</strong> publishes the <strong>Air Pollutant Index (API / IPU)</strong>.</p>

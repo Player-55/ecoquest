@@ -49,6 +49,19 @@ class AdminController extends Controller
         ]);
     }
 
+    /** Delete a student account (and, through cascading foreign keys, their progress, tests and survey). */
+    public function destroy(User $user)
+    {
+        if ($user->is_admin) {
+            return back()->with('status', 'Admin accounts cannot be deleted from here.');
+        }
+
+        $name = $user->name;
+        $user->delete();
+
+        return redirect()->route('admin.index')->with('status', "The account for {$name} has been deleted.");
+    }
+
     public function export()
     {
         $students = $this->students();

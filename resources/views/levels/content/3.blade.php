@@ -13,11 +13,35 @@
         </table>
     </div>
 
+    @include('partials.figure', ['src' => 'images/levels/3-main.jpg', 'caption' => 'Separating waste keeps recyclables clean. (AI-generated illustration)'])
+
+    <h3>What is in Malaysia's landfills?</h3>
+    <p class="muted">Share of landfilled waste by material (Dzulkifli, 2026)</p>
+    <div class="bars">
+        <div class="bar-row"><span>Plastics</span><div class="bar-track"><div class="bar-fill" style="--w: 82%"></div></div><strong>20.55%</strong></div>
+        <div class="bar-row"><span>Paper</span><div class="bar-track"><div class="bar-fill" style="--w: 40.7%"></div></div><strong>10.17%</strong></div>
+        <div class="bar-row"><span>Glass</span><div class="bar-track"><div class="bar-fill" style="--w: 11.8%"></div></div><strong>2.96%</strong></div>
+        <div class="bar-row"><span>Metal</span><div class="bar-track"><div class="bar-fill" style="--w: 10.2%"></div></div><strong>2.56%</strong></div>
+    </div>
+    <p class="small muted">Bars are drawn to scale against each other. All four materials can be recycled if they are kept clean.</p>
+
     <h3>Why separate your waste?</h3>
     <p>When recyclables are mixed with food waste, they get dirty and often cannot be recycled. Separating waste at source (at home, in the hostel or at the café) keeps materials clean so they can be recycled. Food waste can be composted into fertiliser instead of rotting in a landfill and releasing methane.</p>
     <div class="callout">
         <strong>Before you recycle:</strong> empty and rinse bottles and cans, flatten boxes, and keep paper dry. Recycling rules can differ slightly between local councils, so check the bins in your area.
     </div>
+    @include('partials.flipcards', ['title' => 'Reduce, reuse or recycle? Tap to find out', 'hint' => 'Tap for the best option', 'cards' => [
+        ['Plastic straw with your drink', 'Reduce: just say "no straw, please".'],
+        ['Old T-shirt you no longer wear', 'Reuse: donate it, swap it, or turn it into a cleaning cloth.'],
+        ['Empty aluminium drink can', 'Recycle: rinse it and put it with plastics and metals.'],
+        ['Leftover fruit peels', 'Compost them into fertiliser instead of sending them to landfill.'],
+    ]])
+
+    @include('partials.mythfact', ['items' => [
+        ['Recycling is always better than reducing.', 'myth', 'Reducing is best. Waste that is never created needs no energy to collect, sort or recycle.'],
+        ['One dirty container can spoil a batch of recyclables.', 'fact', 'Food and drink left inside can contaminate other recyclables. Empty and rinse containers first.'],
+        ['Food waste can be turned into something useful.', 'fact', 'Fruit and vegetable scraps can be composted into fertiliser for plants.'],
+    ]])
 @elseif ($part === 'corner')
     <h3 style="margin-top:10px">Malaysia's waste in numbers</h3>
     <div class="facts">
