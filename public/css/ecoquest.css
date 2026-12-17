@@ -656,3 +656,7 @@ table.data th { background: var(--cream); }
 
 /* Orbit line removed */
 .hero-space .hero-art figure::before { display: none; }
+
+/* "Drag to spin" label: always on top of the 3D Earth, sitting just below it */
+.globe-hint { z-index: 3; bottom: -10px; background: rgba(6, 18, 28, .85); border-color: rgba(255, 255, 255, .25); }
+.globe3d { margin-bottom: 14px; }
