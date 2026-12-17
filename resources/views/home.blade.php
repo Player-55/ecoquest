@@ -23,8 +23,8 @@
         </div>
         <div class="hero-art">
             <figure class="center mb-0">
-                @include('partials.planet', ['stage' => 0, 'id' => 'hero'])
-                <figcaption class="small">Your planet starts polluted. Every level you complete helps it heal.</figcaption>
+                @include('partials.planet', ['stage' => 4, 'id' => 'hero'])
+                <figcaption class="small">Inside the quest, your planet starts polluted. Every level you complete helps it heal.</figcaption>
             </figure>
         </div>
     </div>
