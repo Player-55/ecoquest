@@ -24,5 +24,6 @@
         @endforeach
     </div>
     <p class="small muted" style="margin-top:12px">Edit names in resources/views/about.blade.php.</p>
+    <p class="small muted">Earth textures: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> (CC BY 4.0). 3D globe built with three.js.</p>
 </div>
 @endsection

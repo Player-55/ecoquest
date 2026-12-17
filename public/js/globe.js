@@ -5,14 +5,52 @@ import * as THREE from './vendor/three.module.min.js';
 
 const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Look of each stage: land/sea tint, brown haze, cloud colour + strength, glow colour
+// Look of each stage: colour tint, brown pollution haze, cloud colour + strength, glow colour
 const STAGES = [
-  { tint: '#b39a7c', haze: 0.22, cloud: '#9b9584', cloudOpacity: 0.35, glow: [0.75, 0.62, 0.45] },
-  { tint: '#c7b796', haze: 0.14, cloud: '#c4c0b2', cloudOpacity: 0.45, glow: [0.6, 0.7, 0.75] },
-  { tint: '#dcd6bd', haze: 0.07, cloud: '#e4e2da', cloudOpacity: 0.55, glow: [0.45, 0.75, 1.0] },
-  { tint: '#f0eee4', haze: 0.04, cloud: '#ffffff', cloudOpacity: 0.65, glow: [0.35, 0.72, 1.0] },
-  { tint: '#ffffff', haze: 0.00, cloud: '#ffffff', cloudOpacity: 0.75, glow: [0.3, 0.7, 1.0] },
+  { tint: [0.86, 0.74, 0.58], haze: 0.42, cloud: '#a39b88', cloudOpacity: 0.55, glow: [0.85, 0.62, 0.38] },
+  { tint: [0.92, 0.84, 0.70], haze: 0.28, cloud: '#c9c3b2', cloudOpacity: 0.65, glow: [0.65, 0.68, 0.70] },
+  { tint: [0.96, 0.93, 0.85], haze: 0.15, cloud: '#e6e3da', cloudOpacity: 0.75, glow: [0.45, 0.72, 1.0] },
+  { tint: [0.99, 0.98, 0.95], haze: 0.05, cloud: '#ffffff', cloudOpacity: 0.85, glow: [0.35, 0.70, 1.0] },
+  { tint: [1.00, 1.00, 1.00], haze: 0.00, cloud: '#ffffff', cloudOpacity: 0.90, glow: [0.30, 0.66, 1.0] },
 ];
+
+// Sunlight direction (from the upper left, slightly in front)
+const SUN = [-0.55, 0.35, 0.76];
+
+// Earth surface: daytime map where the sun shines, city lights on the night side, shiny oceans
+const EARTH_VERT = `
+  varying vec2 vUv; varying vec3 vN; varying vec3 vPos;
+  void main() {
+    vUv = uv;
+    vN = normalize(normalMatrix * normal);
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vPos = mv.xyz;
+    gl_Position = projectionMatrix * mv;
+  }`;
+const EARTH_FRAG = `
+  uniform sampler2D dayMap; uniform sampler2D nightMap; uniform sampler2D specMap;
+  uniform vec3 sunDir; uniform vec3 tint; uniform float haze;
+  varying vec2 vUv; varying vec3 vN; varying vec3 vPos;
+  void main() {
+    vec3 n = normalize(vN);
+    vec3 L = normalize(sunDir);
+    float d = dot(n, L);
+    float dayAmt = smoothstep(-0.18, 0.28, d);
+    vec3 day = texture2D(dayMap, vUv).rgb * tint;
+    vec3 lit = day * (0.06 + 1.15 * max(d, 0.0));
+    vec3 night = texture2D(nightMap, vUv).rgb * vec3(1.0, 0.82, 0.55) * 1.8;
+    float ocean = texture2D(specMap, vUv).r;
+    vec3 V = normalize(-vPos);
+    vec3 H = normalize(L + V);
+    float shine = pow(max(dot(n, H), 0.0), 38.0) * ocean * 0.55;
+    vec3 col = lit + vec3(1.0, 0.96, 0.88) * shine + night * (1.0 - dayAmt);
+    float rim = pow(1.0 - max(dot(n, V), 0.0), 3.0);
+    col += vec3(0.25, 0.55, 1.0) * rim * 0.45 * max(d + 0.3, 0.0);
+    col = mix(col, vec3(0.42, 0.33, 0.22) * (0.25 + 0.75 * max(d, 0.0)), haze);
+    gl_FragColor = vec4(col, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
 
 function webglOK() {
   try {
@@ -37,39 +75,47 @@ function initGlobe(box) {
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
   camera.position.set(0, 0, 4.3);
 
-  // Light coming from the upper left, like the sun
-  scene.add(new THREE.AmbientLight(0xffffff, 1.7));
-  const sun = new THREE.DirectionalLight(0xffffff, 2.3);
-  sun.position.set(-2, 1.5, 5);
+  const sunDir = new THREE.Vector3(...SUN).normalize();
+  scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+  sun.position.copy(sunDir).multiplyScalar(5);
   scene.add(sun);
 
   const loader = new THREE.TextureLoader();
-  const dayMap = loader.load(base + '/earth-day.jpg', () => { box.classList.add('globe3d-ready'); });
-  dayMap.colorSpace = THREE.SRGBColorSpace;
-  dayMap.anisotropy = 4;
-  const cloudMap = loader.load(base + '/earth-clouds.jpg');
+  let loaded = 0;
+  const ready = () => { if (++loaded === 4) box.classList.add('globe3d-ready'); };
+  const tex = (name, srgb) => {
+    const t = loader.load(base + '/' + name, ready);
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    return t;
+  };
+  const dayMap = tex('earth-day.jpg', true);
+  const nightMap = tex('earth-night.jpg', true);
+  const specMap = tex('earth-specular.jpg', false);
+  const cloudMap = tex('earth-clouds.jpg', false);
 
   const earth = new THREE.Group();
   scene.add(earth);
 
   const surface = new THREE.Mesh(
-    new THREE.SphereGeometry(1, 96, 96),
-    new THREE.MeshPhongMaterial({ map: dayMap, color: new THREE.Color(look.tint).multiplyScalar(1.45), shininess: 12, specular: new THREE.Color(0x223344) })
+    new THREE.SphereGeometry(1, 128, 128),
+    new THREE.ShaderMaterial({
+      uniforms: {
+        dayMap: { value: dayMap }, nightMap: { value: nightMap }, specMap: { value: specMap },
+        sunDir: { value: sunDir }, tint: { value: new THREE.Vector3(...look.tint) }, haze: { value: look.haze },
+      },
+      vertexShader: EARTH_VERT,
+      fragmentShader: EARTH_FRAG,
+    })
   );
   earth.add(surface);
 
   const clouds = new THREE.Mesh(
-    new THREE.SphereGeometry(1.012, 96, 96),
-    new THREE.MeshPhongMaterial({ color: new THREE.Color(look.cloud), alphaMap: cloudMap, transparent: true, opacity: look.cloudOpacity, depthWrite: false })
+    new THREE.SphereGeometry(1.01, 128, 128),
+    new THREE.MeshLambertMaterial({ color: new THREE.Color(look.cloud), alphaMap: cloudMap, transparent: true, opacity: look.cloudOpacity, depthWrite: false })
   );
   earth.add(clouds);
-
-  if (look.haze > 0) {
-    earth.add(new THREE.Mesh(
-      new THREE.SphereGeometry(1.02, 64, 64),
-      new THREE.MeshBasicMaterial({ color: 0x7a6346, transparent: true, opacity: look.haze, depthWrite: false })
-    ));
-  }
 
   // Soft atmosphere glow around the edge (does not rotate)
   const glow = new THREE.Mesh(
@@ -84,7 +130,7 @@ function initGlobe(box) {
   scene.add(glow);
 
   // Start with Malaysia (about 102°E, 4°N) facing the viewer, tilted slightly
-  const lon = THREE.MathUtils.degToRad(108);
+  const lon = THREE.MathUtils.degToRad(95);
   earth.quaternion
     .setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI / 2 - lon)
     .premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), 0.32));
@@ -162,3 +208,41 @@ if (webglOK()) {
     try { initGlobe(box); } catch (e) { /* keep the SVG fallback */ }
   });
 }
+
+/* Home page: the real Earth photo. Drag to tilt and turn it in 3D; it springs back when released. */
+document.querySelectorAll('.earth-photo').forEach((box) => {
+  const img = box.querySelector('.earth-photo-inner');
+  let rx = 0, ry = 0, rz = 0, vx = 0, vy = 0, vz = 0, dragging = false, lx = 0, ly = 0;
+  const MAX = 16;
+  const clamp = (v) => Math.max(-MAX, Math.min(MAX, v));
+  function apply() {
+    img.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`;
+    box.style.setProperty('--shine-x', `${50 - ry}%`);
+    box.style.setProperty('--shine-y', `${40 + rx}%`);
+  }
+  box.addEventListener('pointerdown', (e) => {
+    dragging = true; lx = e.clientX; ly = e.clientY; box.setPointerCapture(e.pointerId);
+    box.classList.add('dragging', 'used');
+  });
+  box.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+    ry = clamp(ry + dx * 0.35); rx = clamp(rx - dy * 0.35); rz += dx * 0.3;
+    vz = dx * 0.3; apply();
+  });
+  const end = () => { dragging = false; box.classList.remove('dragging'); };
+  box.addEventListener('pointerup', end);
+  box.addEventListener('pointercancel', end);
+  box.addEventListener('keydown', (e) => {
+    const k = { ArrowLeft: [0, -12], ArrowRight: [0, 12], ArrowUp: [12, 0], ArrowDown: [-12, 0] }[e.key];
+    if (k) { e.preventDefault(); rx = clamp(rx + k[0]); ry = clamp(ry + k[1]); rz += k[1] * 0.4; box.classList.add('used'); apply(); }
+  });
+  (function loop() {
+    requestAnimationFrame(loop);
+    if (dragging) return;
+    // spring back to face the viewer, keep a little spin going
+    rx *= 0.9; ry *= 0.9;
+    rz += vz; vz *= 0.95;
+    apply();
+  })();
+});
