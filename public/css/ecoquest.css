@@ -585,3 +585,43 @@ table.data th { background: var(--cream); }
 .hero-stats { width: 100%; margin: 0 auto; padding: 8px 20px 150px; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
 .act-grid { display: grid; gap: 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 760px) { .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; } .act-grid { grid-template-columns: 1fr; } }
+
+/* v3 globe planet (replaces the flat planet drawing) */
+.globe .land path { transition: fill 1.2s ease; }
+.globe .tree { fill: #2E8B57; opacity: 0; transform: scale(.3); transform-origin: center; transform-box: fill-box; transition: opacity 1.2s ease, transform 1.2s ease; }
+.globe .clouds path { fill: #fff; transition: opacity 1.2s ease; }
+.globe .clouds { animation: cloud-drift 14s ease-in-out infinite alternate; }
+@keyframes cloud-drift { to { transform: translateX(16px); } }
+.globe .haze { fill: #8A7A63; mix-blend-mode: multiply; transition: opacity 1.2s ease; }
+.globe .smog ellipse { fill: #6B6152; transition: opacity 1.2s ease; filter: blur(3px); }
+.globe.stage-0 .land path { fill: #9A8466; } .globe.stage-0 .haze { opacity: .55; } .globe.stage-0 .smog { opacity: .85; } .globe.stage-0 .clouds { opacity: 0; }
+.globe.stage-1 .land path { fill: #8E8A5E; } .globe.stage-1 .haze { opacity: .4; }  .globe.stage-1 .smog { opacity: .6; }  .globe.stage-1 .clouds { opacity: .25; }
+.globe.stage-2 .land path { fill: #6F9A55; } .globe.stage-2 .haze { opacity: .25; } .globe.stage-2 .smog { opacity: .35; } .globe.stage-2 .clouds { opacity: .5; }
+.globe.stage-3 .land path { fill: #4F9A52; } .globe.stage-3 .haze { opacity: .1; }  .globe.stage-3 .smog { opacity: .12; } .globe.stage-3 .clouds { opacity: .7; }
+.globe.stage-4 .land path { fill: #3F9A4E; } .globe.stage-4 .haze { opacity: 0; }   .globe.stage-4 .smog { opacity: 0; }   .globe.stage-4 .clouds { opacity: .85; }
+.globe .smog { transition: opacity 1.2s ease; }
+.globe.stage-1 .t1, .globe.stage-2 .t1, .globe.stage-2 .t2, .globe.stage-3 .t1, .globe.stage-3 .t2, .globe.stage-3 .t3,
+.globe.stage-4 .t1, .globe.stage-4 .t2, .globe.stage-4 .t3, .globe.stage-4 .t4, .globe.stage-4 .fl { opacity: 1; transform: scale(1); }
+.globe.planet { filter: drop-shadow(0 0 40px rgba(90, 180, 255, .3)); }
+.hero-space .globe.planet { max-width: 400px; filter: drop-shadow(0 0 70px rgba(90, 180, 255, .35)); }
+@media (prefers-reduced-motion: reduce) { .globe .clouds { animation: none !important; } }
+.globe .clouds path { filter: blur(1.2px); }
+
+/* v3 hero photo: Earth at night from orbit */
+.hero.hero-space { background:
+  linear-gradient(90deg, rgba(6, 18, 28, .88) 0%, rgba(6, 18, 28, .55) 45%, rgba(6, 18, 28, .15) 100%),
+  linear-gradient(180deg, rgba(6, 18, 28, .35) 0%, rgba(6, 18, 28, 0) 35%, rgba(6, 18, 28, .25) 75%, var(--night) 100%),
+  url('../images/hero-earth.jpg') center 70% / cover no-repeat, var(--night); }
+.hero-space .horizon, .hero-space .stars-2 { display: none; }
+.hero-space .stars { opacity: .35; }
+.hero-stats div { background: rgba(6, 18, 28, .35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.hero-stats { padding-bottom: 72px; }
+@media (max-width: 760px) {
+  .hero.hero-space { background:
+    linear-gradient(180deg, rgba(6, 18, 28, .82) 0%, rgba(6, 18, 28, .6) 55%, var(--night) 100%),
+    url('../images/hero-earth.jpg') 60% 80% / cover no-repeat, var(--night); }
+}
+.cta-panel { background:
+  linear-gradient(180deg, rgba(6, 18, 28, .78), rgba(6, 18, 28, .55)),
+  url('../images/hero-earth.jpg') center 75% / cover no-repeat, var(--night); }
+.hero-space figcaption, .hero-space .hero-copy p { text-shadow: 0 1px 12px rgba(0, 0, 0, .7); }
