@@ -653,3 +653,6 @@ table.data th { background: var(--cream); }
 .earth-photo:focus-visible { box-shadow: 0 0 0 3px var(--lime); }
 .hero-space .hero-art figure::before { width: 124%; }
 @media (prefers-reduced-motion: reduce) { .earth-photo { animation: none; } }
+
+/* Orbit line removed */
+.hero-space .hero-art figure::before { display: none; }
